@@ -1,6 +1,6 @@
 {
   "name": "weekend-games",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "주말 게임",
   "private": true,
   "type": "module",

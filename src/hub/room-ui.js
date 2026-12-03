@@ -22,6 +22,7 @@ const HOSTING_HTML =
 const CODE_HTML =
   '<p class="rm-help">친구에게 이 숫자를 알려 주세요</p>' +
   '<p class="wg-big rm-code"></p>' +
+  '<p class="rm-help">이 화면을 켜 둔 채로 기다려요</p>' +
   '<button class="wg-choice ghost" data-act="back">그만하기</button>';
 
 const ASK_HTML =
@@ -49,6 +50,7 @@ const JOINING_HTML =
 
 const VERSION_MSG = '친구 앱 버전이 달라요. 둘 다 앱을 완전히 닫았다가 다시 열어 주세요';
 const LEFT_MSG = '친구가 나갔어요';
+const JOIN_FAIL_MSG = '연결하지 못했어요. 친구 폰에서 방 화면이 켜져 있는지 확인해 주세요';
 
 const JOIN_FAIL = {
   notfound: '방을 찾을 수 없어요',
@@ -226,7 +228,8 @@ export function openRoom(ui, { appVersion, signal, net = { hostRoom, joinRoom } 
           finish(null, versionError());
           return;
         }
-        ui.toast(Object.hasOwn(JOIN_FAIL, err?.reason) ? JOIN_FAIL[err.reason] : '연결하지 못했어요');
+        if (Object.hasOwn(JOIN_FAIL, err?.reason)) ui.toast(JOIN_FAIL[err.reason]);
+        else ui.toast(JOIN_FAIL_MSG, 4000);
         if (err?.reason === 'notfound') keypad();
         else menu();
       }

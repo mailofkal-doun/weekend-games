@@ -20,10 +20,13 @@ vi.mock('../src/kit/juice.js', () => ({ createJuice: () => track('juice', { upda
 vi.mock('../src/kit/input/layer.js', () => ({ createTouchLayer: () => track('touch', { el: {} }) }));
 vi.mock('../src/kit/assets.js', () => ({ releaseGpu: vi.fn(() => made.order.push('gpu')) }));
 vi.mock('../src/hub/room-ui.js', () => ({ openRoom: vi.fn() }));
+const screen = vi.hoisted(() => ({ release: vi.fn() }));
+vi.mock('../src/kit/wakelock.js', () => ({ keepScreenOn: vi.fn(() => screen.release) }));
 
 const { mountPlay } = await import('../src/play.js');
 const { openRoom } = await import('../src/hub/room-ui.js');
 const { releaseGpu } = await import('../src/kit/assets.js');
+const { keepScreenOn } = await import('../src/kit/wakelock.js');
 
 function fakeRoom() {
   const closers = new Set();
@@ -55,6 +58,8 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 beforeEach(() => {
   openRoom.mockReset();
   releaseGpu.mockClear();
+  keepScreenOn.mockClear();
+  screen.release.mockClear();
   made.order.length = 0;
 });
 
@@ -75,6 +80,22 @@ test('online: 방이 이어지면 ctx.room으로 게임을 띄우고, 끊기면 
   expect(room.close).toHaveBeenCalledTimes(1);
   room.drop('left');
   expect(goHub).toHaveBeenCalledTimes(1);
+});
+
+test('online: 각자 폰 동안 화면 꺼짐을 막고, 떠나면 푼다. solo는 막지 않는다', async () => {
+  openRoom.mockResolvedValue(fakeRoom());
+  const { teardown } = setup();
+  await flush();
+  expect(keepScreenOn).toHaveBeenCalledTimes(1);
+  expect(screen.release).not.toHaveBeenCalled();
+  teardown();
+  expect(screen.release).toHaveBeenCalledTimes(1);
+
+  const solo = setup('solo');
+  await flush();
+  expect(keepScreenOn).toHaveBeenCalledTimes(1);
+  solo.teardown();
+  expect(screen.release).toHaveBeenCalledTimes(1);
 });
 
 test('online: 방 화면에서 그만두면 게임 없이 허브로(안내 없음)', async () => {

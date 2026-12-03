@@ -55,9 +55,10 @@ function fakeNet() {
     }
   }
   class Peer extends Emitter {
-    constructor(id) {
+    constructor(id, options) {
       super();
       this.wanted = id ?? `rnd-${++n}`;
+      this.options = options;
       this.destroyed = false;
       this.conns = [];
       peers.push(this);
@@ -262,6 +263,18 @@ test('raw가 아닌 연결은 데이터를 받기 전에 바로 닫고, 방장 �
   await vi.advanceTimersByTimeAsync(1000);
   expect(net.peers.every((p) => p.destroyed)).toBe(true);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+test('연결 설정: 방장·손님 모두 STUN만 쓰고, DNS에 없는 PeerJS 기본 TURN은 넣지 않는다', async () => {
+  const { h, g } = await pair();
+  expect(h && g).toBeTruthy();
+  expect(net.peers).toHaveLength(2);
+  for (const peer of net.peers) {
+    const servers = peer.options?.config?.iceServers;
+    expect(servers?.length).toBeGreaterThan(0);
+    const urls = servers.flatMap((s) => [].concat(s.urls));
+    expect(urls.every((u) => u.startsWith('stun:'))).toBe(true);
+  }
 });
 
 test('방장이 거절하면 손님은 declined로 실패, 방장 방은 그대로라 다음 손님을 받는다', async () => {

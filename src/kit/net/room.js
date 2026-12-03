@@ -22,6 +22,8 @@ const JOIN_MS = 60000;
 const LINGER_MS = 500;
 const MAX_TRIES = 5;
 const CONN_OPTS = { serialization: 'raw', reliable: true };
+// PeerJS 기본 설정의 TURN(eu-0/us-0.turn.peerjs.com)은 DNS에 주소가 없어(2026-12-04 확인) 뺐다. STUN으로만 잇는다
+const PEER_OPTS = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } };
 const INTERNAL = new Set(['hello', 'accept', 'reject', 'ping', 'bye']);
 const REJECTS = ['version', 'declined', 'busy', 'malformed'];
 
@@ -297,7 +299,7 @@ export async function hostRoom({ appVersion, onJoinRequest, onRefuse, PeerClass,
   for (let i = 0; i < MAX_TRIES; i++) {
     if (signal?.aborted) throw roomError('aborted');
     const code = generateCode();
-    const peer = new Peer(peerIdFor(code));
+    const peer = new Peer(peerIdFor(code), PEER_OPTS);
     if (await whenOpen(peer, signal)) return { code, room: hostOn(peer, appVersion, onJoinRequest, onRefuse) };
     peer.destroy();
   }
@@ -309,7 +311,7 @@ export async function joinRoom(code, { appVersion, PeerClass, signal }) {
   if (!isValidCode(code)) throw roomError('notfound');
   const Peer = PeerClass ?? (await loadPeer());
   if (signal?.aborted) throw roomError('aborted');
-  const peer = new Peer();
+  const peer = new Peer(undefined, PEER_OPTS);
   const core = createCore('guest', peer);
 
   return new Promise((resolve, reject) => {

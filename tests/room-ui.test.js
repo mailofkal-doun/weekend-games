@@ -114,6 +114,7 @@ test('방 만들기: 코드를 크게 보여 주고, 들어오려 하면 수락/
   await flush();
   expect(ui.current.html).toContain('친구에게 이 숫자를 알려 주세요');
   expect(ui.current.text('.rm-code')).toBe('0420');
+  expect(ui.current.html).toContain('이 화면을 켜 둔 채로 기다려요');
 
   // 거절하면 다시 코드 화면
   const no = net.hosts[0].opts.onJoinRequest();
@@ -282,7 +283,7 @@ test('들어가기 실패: 없는 방은 키패드로, 거절은 첫 화면으�
   enter('1234');
   net.joins[2].reject(new Error('boom'));
   await flush();
-  expect(ui.toasts.at(-1)).toBe('연결하지 못했어요');
+  expect(ui.toasts.at(-1)).toBe('연결하지 못했어요. 친구 폰에서 방 화면이 켜져 있는지 확인해 주세요');
 
   ui.current.press('join');
   enter('1234');

@@ -4,6 +4,7 @@ import { releaseGpu } from './kit/assets.js';
 import { createUi } from './kit/ui.js';
 import { createJuice } from './kit/juice.js';
 import { createTouchLayer } from './kit/input/layer.js';
+import { keepScreenOn } from './kit/wakelock.js';
 import { APP_VERSION } from './config.js';
 
 const LOADING_HTML = '<p class="wg-big wg-loading">불러오는 중…</p>';
@@ -50,6 +51,8 @@ export function mountPlay(route, { appEl, uiEl, sound, goHub, games = GAMES }) {
   let room = null;
   let alive = true;
   const leave = new AbortController();
+  // 각자 폰은 친구를 기다리는 동안 화면이 꺼지면 방이 멈춘다
+  const releaseScreen = route.mode === 'online' ? keepScreenOn() : null;
 
   const ctx = {
     engine,
@@ -111,6 +114,7 @@ export function mountPlay(route, { appEl, uiEl, sound, goHub, games = GAMES }) {
     if (!alive) return;
     alive = false;
     safely(() => leave.abort());
+    if (releaseScreen) safely(releaseScreen);
     safely(() => game?.dispose());
     game = null;
     safely(() => room?.close());
