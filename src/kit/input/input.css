@@ -1,0 +1,12 @@
+.wg-joy-base { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; background: rgba(27, 35, 64, 0.45); border: 3px solid rgba(255, 255, 255, 0.7); pointer-events: none; display: none; }
+.wg-joy-base.on { display: block; }
+.wg-joy-base.idle { display: block; opacity: 0.35; }
+.wg-joy-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 210, 63, 0.9); border: 3px solid #1b2340; transform: translate(-50%, -50%); }
+.wg-btn { position: fixed; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(27, 35, 64, 0.55); border: 3px solid rgba(255, 210, 63, 0.85); color: #fff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 22px; text-shadow: 0 2px 0 #1b2340; pointer-events: none; user-select: none; transition: transform 60ms; }
+.wg-btn.down { transform: scale(0.9); background: rgba(255, 210, 63, 0.85); color: #1b2340; text-shadow: none; }
+.wg-btn.cool { opacity: 0.5; border-color: rgba(255, 255, 255, 0.6); font-size: 30px; }
+.wg-btn.ready { animation: wg-btn-ready 320ms ease-out; }
+@keyframes wg-btn-ready { 0% { transform: scale(1); } 40% { transform: scale(1.25); background: rgba(255, 210, 63, 0.85); } 100% { transform: scale(1); } }
+.wg-btn.big { width: 96px; height: 96px; margin: -48px 0 0 -48px; font-size: 28px; }
+.wg-btn.small { width: 60px; height: 60px; margin: -30px 0 0 -30px; font-size: 18px; }
+.wg-btn.small.cool { font-size: 24px; }

@@ -1,0 +1,12 @@
+.rm-help { margin: 0; font-size: 20px; color: #ffffff; }
+.rm-code { margin: 0; font-size: 120px; line-height: 1; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.rm-ask { margin: 0; font-size: 44px; }
+.rm-pad { display: flex; align-items: center; gap: 40px; }
+.rm-side { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.rm-typed { font-size: 88px; }
+.rm-keys { display: grid; grid-template-columns: repeat(3, 88px); gap: 8px; }
+.rm-key { height: 60px; border-radius: 14px; border: 3px solid #ffffff; background: transparent; color: #ffffff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 30px; touch-action: manipulation; }
+.rm-key.rm-word { font-size: 18px; }
+.rm-key.rm-go { background: #ffd23f; border-color: #ffd23f; color: #1b2340; }
+.rm-key:disabled { opacity: 0.35; }
+.rm-key:active { transform: translateY(2px); }

@@ -1,0 +1,12 @@
+.ob-hud { padding: max(8px, env(safe-area-inset-top)) 14px 0; text-align: center; font-family: 'Black Han Sans', system-ui, sans-serif; font-weight: 400; }
+.ob-fade { position: fixed; inset: 0; background: #1b2340; opacity: 0; pointer-events: none; }
+.ob-timer { position: relative; display: inline-block; min-width: 4.5em; padding: 2px 16px; border-radius: 999px; background: rgba(27, 35, 64, 0.55); font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ob-center { position: fixed; inset: 0 0 22vh; display: flex; align-items: center; justify-content: center; }
+.ob-center.off { display: none; }
+.ob-banner { font-size: min(110px, 12vw); line-height: 1; white-space: nowrap; }
+.ob-banner.pop { animation: ob-pop 0.4s ease-out; }
+@keyframes ob-pop { from { transform: scale(1.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ob-time { margin: 0; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 44px; color: #ffffff; }
+.ob-record { margin: 0 0 8px; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 22px; color: #ffffff; }
+.ob-record.new { font-size: 36px; color: #ffd23f; text-shadow: 0 3px 0 #1b2340; animation: ob-pop 0.4s ease-out 0.2s both; }
+.ob-note { margin: 0 0 4px; font-size: 18px; color: #ffffff; opacity: 0.85; }

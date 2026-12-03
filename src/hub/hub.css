@@ -1,0 +1,181 @@
+@font-face {
+  font-family: 'Black Han Sans';
+  src: url('/fonts/BlackHanSans-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+.hub {
+  --navy: #1b2340;
+  --yellow: #ffd23f;
+  --white: #fff;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background:
+    radial-gradient(circle at 85% 0%, rgb(255 210 63 / 0.16), transparent 45%),
+    var(--navy);
+  color: var(--white);
+  pointer-events: auto;
+  font-family: system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hub-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hub-title {
+  margin: 0;
+  font-family: 'Black Han Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--yellow);
+  letter-spacing: 1px;
+}
+
+.cards {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+}
+
+.card {
+  --card-color: var(--yellow);
+  flex: 0 0 260px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.08);
+  border: 3px solid var(--card-color);
+  box-shadow: 0 6px 0 var(--card-color);
+}
+
+.card-empty {
+  flex-basis: 340px;
+  justify-content: center;
+  border-style: dashed;
+  box-shadow: none;
+  --card-color: rgb(255 255 255 / 0.4);
+}
+
+.card-title {
+  margin: 0;
+  font-family: 'Black Han Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+}
+
+.card-tag {
+  margin: 0;
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.card-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--white);
+  touch-action: manipulation;
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn-mode {
+  flex: 1 1 auto;
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.btn-ghost,
+.btn-back {
+  border: 2px solid rgb(255 255 255 / 0.5);
+  background: transparent;
+}
+
+.hub-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.version {
+  margin-left: auto;
+  align-self: flex-end;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.log,
+.credits {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.log-item {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  border-left: 6px solid var(--yellow);
+}
+
+.log-item p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.log-item .log-date {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.log-item .log-change {
+  color: var(--yellow);
+}
+
+.credit-line {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 20px;
+}
