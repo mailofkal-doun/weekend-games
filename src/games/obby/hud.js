@@ -1,12 +1,7 @@
 import './obby.css';
+import { formatTime } from '../../kit/time-format.js';
 
-/** 초 → "0:42.3" (0.1초 아래는 버린다) */
-export function formatTime(sec) {
-  const tenths = Number.isFinite(sec) && sec > 0 ? Math.floor(sec * 10 + 1e-6) : 0;
-  const m = Math.floor(tenths / 600);
-  const rest = tenths - m * 600;
-  return `${m}:${String(Math.floor(rest / 10)).padStart(2, '0')}.${rest % 10}`;
-}
+export { formatTime };
 
 /**
  * 골인 기록 정리. 보이는 값(0.1초 단위)으로 비교하고, 신기록이면 save(값)를 부른다.

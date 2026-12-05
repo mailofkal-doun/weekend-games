@@ -20,6 +20,7 @@ vi.mock('../src/kit/juice.js', () => ({ createJuice: () => track('juice', { upda
 vi.mock('../src/kit/input/layer.js', () => ({ createTouchLayer: () => track('touch', { el: {} }) }));
 vi.mock('../src/kit/assets.js', () => ({ releaseGpu: vi.fn(() => made.order.push('gpu')) }));
 vi.mock('../src/hub/room-ui.js', () => ({ openRoom: vi.fn() }));
+vi.mock('../src/kit/net/talk.js', () => ({ createTalk: vi.fn(() => track('talk', {})) }));
 const screen = vi.hoisted(() => ({ release: vi.fn() }));
 vi.mock('../src/kit/wakelock.js', () => ({ keepScreenOn: vi.fn(() => screen.release) }));
 
@@ -27,6 +28,7 @@ const { mountPlay } = await import('../src/play.js');
 const { openRoom } = await import('../src/hub/room-ui.js');
 const { releaseGpu } = await import('../src/kit/assets.js');
 const { keepScreenOn } = await import('../src/kit/wakelock.js');
+const { createTalk } = await import('../src/kit/net/talk.js');
 
 function fakeRoom() {
   const closers = new Set();
@@ -57,6 +59,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeEach(() => {
   openRoom.mockReset();
+  createTalk.mockClear();
   releaseGpu.mockClear();
   keepScreenOn.mockClear();
   screen.release.mockClear();
@@ -170,7 +173,7 @@ test('online: 5번 들어갔다 나와도 방은 모두 닫힌다, solo는 방 �
   teardown();
 });
 
-test('정리: 게임 dispose가 실패해도 방·juice·ui·GPU 자원·engine·터치 층을 순서대로 하나씩 정리한다', async () => {
+test('정리: 게임 dispose가 실패해도 대화·방·juice·ui·GPU 자원·engine·터치 층을 순서대로 하나씩 정리한다', async () => {
   const room = fakeRoom();
   room.close = vi.fn(() => made.order.push('room'));
   openRoom.mockResolvedValue(room);
@@ -183,12 +186,44 @@ test('정리: 게임 dispose가 실패해도 방·juice·ui·GPU 자원·engine�
   expect(() => teardown()).not.toThrow();
   expect(disposeGame).toHaveBeenCalledTimes(1);
   expect(room.close).toHaveBeenCalledTimes(1);
-  for (const name of ['juice', 'ui', 'engine', 'touch']) expect(made[name].dispose).toHaveBeenCalledTimes(1);
+  for (const name of ['talk', 'juice', 'ui', 'engine', 'touch']) expect(made[name].dispose).toHaveBeenCalledTimes(1);
   expect(releaseGpu).toHaveBeenCalledTimes(1);
-  expect(made.order).toEqual(['room', 'juice', 'ui', 'gpu', 'engine', 'touch']);
+  expect(made.order).toEqual(['talk', 'room', 'juice', 'ui', 'gpu', 'engine', 'touch']);
   expect(error).toHaveBeenCalledTimes(1);
   error.mockRestore();
   // 두 번 불러도 다시 정리하지 않는다
   teardown();
   expect(room.close).toHaveBeenCalledTimes(1);
+});
+
+test('online: 방이 이어지면 대화 버튼을 띄우고, 혼자 하기에는 띄우지 않는다', async () => {
+  const room = fakeRoom();
+  openRoom.mockResolvedValue(room);
+  const online = setup();
+  await flush();
+  expect(createTalk).toHaveBeenCalledTimes(1);
+  expect(createTalk.mock.calls[0][1]).toBe(room);
+  online.teardown();
+  expect(made.talk.dispose).toHaveBeenCalledTimes(1);
+
+  createTalk.mockClear();
+  const solo = setup('solo');
+  await flush();
+  expect(createTalk).not.toHaveBeenCalled();
+  solo.teardown();
+});
+
+test('online: 대화 버튼을 못 만들어도 게임은 뜬다', async () => {
+  openRoom.mockResolvedValue(fakeRoom());
+  createTalk.mockImplementationOnce(() => {
+    throw new Error('no dom');
+  });
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { factory, goHub, teardown } = setup();
+  await flush();
+  expect(factory).toHaveBeenCalledTimes(1);
+  expect(goHub).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledTimes(1);
+  error.mockRestore();
+  teardown();
 });

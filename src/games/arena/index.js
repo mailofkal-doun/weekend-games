@@ -75,6 +75,7 @@ export default async function createArena(ctx) {
         overT += dt;
         if (overT >= RESULT_DELAY) {
           resultShown = true;
+          ctx.stats?.match(state.winner);
           hud.showResult(state, { onAgain: restart, onExit });
         }
       }

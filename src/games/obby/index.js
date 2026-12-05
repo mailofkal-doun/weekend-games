@@ -2,12 +2,11 @@ import { assetUrl } from '../../kit/assets.js';
 import { createParts } from '../../kit/parts.js';
 import { createPhysics, subSteps } from '../../kit/physics.js';
 import { createPlatformerPad } from '../../kit/input/platformer.js';
-import { getBest, setBest } from '../../kit/storage.js';
 import { COURSE } from './course.js';
 import { createObbyState, obbyStep, respawnFade } from './rules.js';
 import { createObbySim } from './sim.js';
 import { createObbyView, createGhostView } from './scene.js';
-import { createHud } from './hud.js';
+import { createHud, recordResult } from './hud.js';
 import { createObbyRace, spawnShift } from './online.js';
 
 const RESULT_DELAY = 1.4;
@@ -78,7 +77,9 @@ export default async function createObby(ctx) {
     await Promise.all([view.ready, ghost?.ready]);
     sim = keep(createObbySim(physics, COURSE, state.respawn));
     ch = sim.character;
-    hud = keep(createHud(ui, { sound, best: getBest('obby'), save: (v) => setBest('obby', v, true) }));
+    // 별명이 있으면 그 사람 최고 기록, 없으면 예전처럼 이 폰 기록 하나(kit/records.js)
+    const stats = ctx.stats;
+    hud = keep(createHud(ui, { sound, best: stats?.best() ?? null, save: (v) => stats?.saveBest(v) }));
     pad = keep(createPlatformerPad(layer));
     view.snap(ch);
     if (online) {
@@ -119,6 +120,8 @@ export default async function createObby(ctx) {
       if (events.some((e) => e.type === 'finish')) {
         hud.banner('골인!');
         race?.finish(state.time);
+        // 각자 폰은 결과 화면이 따로라 여기서 기록을 남긴다(혼자 하기는 hud.showResult가 남긴다)
+        if (race && ctx.stats) recordResult(state.time, ctx.stats.best(), ctx.stats.saveBest);
       }
       hud.update(state);
       hud.fade(respawnFade(state.fallT).dark);

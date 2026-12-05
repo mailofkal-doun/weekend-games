@@ -4,6 +4,7 @@ import { parseRoute, replaceWithHub } from './router.js';
 import { createSound, wireUnlock } from './kit/sound.js';
 import { showToast } from './kit/ui.js';
 import { renderHub, renderLog, renderCredits } from './hub/hub.js';
+import { renderPlayers, renderRank } from './hub/people.js';
 import { createUpdateGate, checkWhenVisible } from './update-gate.js';
 
 // 새 버전은 허브에서만 바로 적용하고, 게임 중이면 허브로 돌아왔을 때 적용한다
@@ -60,6 +61,8 @@ function show() {
   }
   if (route.name === 'log') renderLog(ui);
   else if (route.name === 'credits') renderCredits(ui);
+  else if (route.name === 'rank') renderRank(ui);
+  else if (route.name === 'players') renderPlayers(ui);
   else renderHub(ui);
   if (pendingToast) {
     showToast(ui, pendingToast, 2000);

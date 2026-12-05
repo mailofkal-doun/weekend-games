@@ -1,7 +1,7 @@
 {
   "name": "weekend-games",
-  "version": "0.1.1",
-  "displayName": "주말 게임",
+  "version": "0.1.2",
+  "displayName": "게임 허브",
   "private": true,
   "type": "module",
   "scripts": {

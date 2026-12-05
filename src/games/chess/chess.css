@@ -1,0 +1,42 @@
+.cs-hud { inset: 0; padding: 0; font-family: 'Black Han Sans', system-ui, sans-serif; font-weight: 400; }
+.cs-hud.off { display: none; }
+.cs-top { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.cs-clock { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 2px solid transparent; background: rgba(27, 35, 64, 0.75); color: #ffffff; font-size: 18px; font-variant-numeric: tabular-nums; }
+.cs-clock.on { border-color: #ffd23f; color: #ffd23f; }
+.cs-clock.low.on .cs-clock-time { animation: cs-blink 0.8s steps(2) infinite; }
+.cs-clock-time:empty { display: none; }
+.cs-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ffffff; }
+.cs-dot.w { background: #ffffff; }
+.cs-dot.b { background: #1b2340; }
+.cs-turn { min-width: 7.5em; font-size: 26px; text-align: center; }
+.cs-turn.off { display: none; }
+.cs-btn { pointer-events: auto; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid #ffffff; background: rgba(27, 35, 64, 0.8); color: #ffffff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 18px; touch-action: manipulation; }
+.cs-btn:disabled { opacity: 0.4; }
+.cs-btn:active { transform: translateY(2px); }
+.cs-menu-btn { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+.cs-pick { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 16px; border-radius: 999px; border: 2px solid #ffd23f; background: #1b2340; color: #ffd23f; font-size: 20px; white-space: nowrap; pointer-events: auto; }
+.cs-pick.off { display: none; }
+.cs-pick .cs-btn { min-height: 38px; }
+.cs-items { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 64px; display: flex; flex-direction: column; gap: 8px; width: 150px; }
+.cs-item { pointer-events: auto; display: flex; align-items: center; gap: 6px; min-height: 50px; padding: 0 10px; border-radius: 14px; border: 3px solid #ffd23f; background: #ffd23f; color: #1b2340; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 17px; white-space: nowrap; touch-action: manipulation; }
+.cs-item:disabled { opacity: 0.45; }
+.cs-item:active { transform: translateY(2px); }
+.cs-item-icon { font-size: 22px; }
+.cs-items-empty { margin: 0; padding: 6px 8px; border-radius: 10px; background: rgba(27, 35, 64, 0.65); color: #ffffff; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; word-break: keep-all; }
+.cs-undo { position: absolute; left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); }
+.cs-undo.off { display: none; }
+.cs-menu { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cs-menu-title { margin: 0 0 2px; font-size: 34px; }
+.cs-row { display: flex; align-items: center; gap: 10px; }
+.cs-row-label { width: 5.2em; text-align: right; color: #ffffff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 18px; }
+.cs-opts { display: flex; gap: 8px; }
+.cs-opt { min-width: 92px; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 2px solid #ffffff; background: transparent; color: #ffffff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 19px; touch-action: manipulation; }
+.cs-opt.on { border-color: #ffd23f; background: #ffd23f; color: #1b2340; }
+.cs-note { margin: 0; color: #ffffff; opacity: 0.85; font-size: 16px; }
+.cs-wrap { flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+.cs-title-sm { margin: 0; font-size: 34px; }
+.cs-big-choice { min-width: 140px; }
+.cs-result-sub { margin: 0; color: #ffffff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 26px; }
+.cs-result-note { margin: 0 0 4px; color: #ffffff; opacity: 0.85; font-size: 16px; white-space: pre-line; }
+.cs-result-note:empty { display: none; }
+@keyframes cs-blink { 50% { opacity: 0.3; } }

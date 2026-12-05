@@ -1,0 +1,14 @@
+.tk-wrap { position: fixed; z-index: 50; left: max(10px, env(safe-area-inset-left)); top: max(64px, calc(env(safe-area-inset-top) + 56px)); display: flex; align-items: flex-start; gap: 8px; pointer-events: auto; }
+.tk-btn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #ffd23f; background: #1b2340; font-size: 26px; line-height: 1; touch-action: manipulation; }
+.tk-btn:active, .tk-say:active { transform: translateY(2px); }
+.tk-panel { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(27, 35, 64, 0.94); border: 2px solid #ffd23f; }
+.tk-panel.off { display: none; }
+.tk-phrases { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+.tk-emojis { display: flex; gap: 6px; }
+.tk-say { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid #ffffff; background: transparent; color: #ffffff; font-family: 'Black Han Sans', system-ui, sans-serif; font-size: 17px; white-space: nowrap; touch-action: manipulation; }
+.tk-emoji { min-width: 48px; font-size: 24px; padding: 0 6px; }
+.tk-bubble { position: fixed; z-index: 50; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; background: #ffffff; color: #1b2340; font-family: 'Black Han Sans', system-ui, sans-serif; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 0 #ffd23f; }
+.tk-bubble.mine { background: #ffd23f; box-shadow: 0 4px 0 #ffffff; }
+.tk-bubble.off { display: none; }
+.tk-who { font-size: 16px; opacity: 0.75; }
+.tk-said { font-size: 24px; }

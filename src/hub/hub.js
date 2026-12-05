@@ -1,26 +1,27 @@
 import { APP_NAME, APP_VERSION } from '../config.js';
 import { GAMES } from '../games/registry.js';
+import { loadPlayers, playerById } from '../kit/players.js';
 import { sortNewestFirst, subjectParticle } from './buildlog.js';
 import buildlog from '../data/buildlog.json';
 import credits from '../data/credits.json';
 import './hub.css';
 
-const MODE_LABEL = { solo: '혼자', local2p: '둘이 한 폰', online: '각자 폰' };
+const MODE_LABEL = { solo: '혼자', local2p: '둘이 한 폰', online: '각자 폰', cup: '토너먼트' };
 
-function el(tag, className, text) {
+export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-function link(href, className, text) {
+export function link(href, className, text) {
   const a = el('a', className, text);
   a.href = href;
   return a;
 }
 
-function shell(title, withBack) {
+export function shell(title, withBack) {
   const root = el('main', 'hub');
   const head = el('header', 'hub-head');
   if (withBack) head.append(link('#/', 'btn btn-back', '← 뒤로'));
@@ -41,8 +42,21 @@ function gameCard(game) {
   return card;
 }
 
+/** 허브 오른쪽 위: 랭킹 버튼과 지금 하는 사람. 별명이 없으면 만들기 버튼 */
+function headTools() {
+  const box = el('div', 'hub-tools');
+  box.append(link('#/rank', 'btn btn-ghost', '🏆 랭킹'));
+  const { me } = loadPlayers();
+  const p = me ? playerById(me) : null;
+  const who = link('#/players', `btn btn-who${p ? '' : ' empty'}`, p ? `${p.emoji} ${p.name}` : '별명 만들기');
+  if (p) who.style.setProperty('--pl-color', p.color);
+  box.append(who);
+  return box;
+}
+
 export function renderHub(root) {
   const page = shell(APP_NAME, false);
+  page.firstChild.append(headTools());
   const list = el('section', 'cards');
   if (GAMES.length === 0) {
     const empty = el('article', 'card card-empty');

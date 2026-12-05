@@ -5,7 +5,8 @@
 
 export const PROTOCOL_VERSION = 1;
 
-export const MSG_TYPES = ['hello', 'accept', 'reject', 'input', 'snap', 'start', 'pos', 'finish', 'ping', 'bye'];
+// ready~timeup은 체스(차례로 두는 게임)용, who·say는 정해진 문구 대화(talk.js)용
+export const MSG_TYPES = ['hello', 'accept', 'reject', 'input', 'snap', 'start', 'pos', 'finish', 'ping', 'bye', 'ready', 'setup', 'move', 'item', 'resign', 'timeup', 'who', 'say'];
 
 /** 받는 메시지 최대 길이(글자 수). 정상 메시지는 200자 안쪽이다 */
 export const MAX_LENGTH = 8 * 1024;

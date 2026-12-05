@@ -21,7 +21,7 @@ test('decode: 배열, null, 객체가 아닌 값, 안쪽이 큰 메시지, 문�
 });
 
 test('decode: 아는 종류는 그대로 돌려준다', () => {
-  for (const t of ['hello', 'accept', 'reject', 'input', 'snap', 'start', 'pos', 'finish', 'ping', 'bye']) {
+  for (const t of ['hello', 'accept', 'reject', 'input', 'snap', 'start', 'pos', 'finish', 'ping', 'bye', 'who', 'say']) {
     expect(decode(encode({ t, n: 1 }))).toEqual({ t, n: 1 });
   }
 });

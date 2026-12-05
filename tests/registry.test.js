@@ -23,3 +23,12 @@ test('점프 챌린지: 혼자·각자 폰, 짧은 소개와 3색 중 하나', (
   expect(['#ffd23f', '#ffffff', '#1b2340']).toContain(obby.color);
   expect(typeof obby.load).toBe('function');
 });
+
+test('체스: 혼자·둘이 한 폰·각자 폰·토너먼트', () => {
+  const chess = GAMES.find((g) => g.id === 'chess');
+  expect(chess).toBeDefined();
+  expect(chess.modes).toEqual(['solo', 'local2p', 'online', 'cup']);
+  expect([...chess.title].length).toBeLessThanOrEqual(12);
+  expect([...chess.tagline].length).toBeLessThanOrEqual(20);
+  expect(['#ffd23f', '#ffffff', '#1b2340']).toContain(chess.color);
+});
