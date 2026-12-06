@@ -1,6 +1,6 @@
 /**
  * @typedef {'solo'|'local2p'|'online'|'cup'} Mode
- * cup: 토너먼트 대진표(체스). 경기는 다른 폰에서 두고 이긴 사람만 누른다
+ * cup: 토너먼트 대진표(체스). 선수는 이 폰의 별명 2~8명. 경기는 이 폰에서 바로 두거나, 다른 폰에서 둔 뒤 이긴 쪽만 누른다
  * @typedef {object} GameContext
  * @property {object} engine
  * @property {object} ui

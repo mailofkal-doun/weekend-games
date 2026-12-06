@@ -9,6 +9,8 @@ import { showMenu, loadOpts } from './menu.js';
 import { createClock, tickClock } from './clock.js';
 import { createChessLink } from './online.js';
 import { showCup } from './cup-ui.js';
+import { cupSideOf, cupPlayers } from './cup.js';
+import { loadPlayers, playerById } from '../../kit/players.js';
 
 const SOUNDS = {
   'chess-click': 'click_001',
@@ -47,6 +49,15 @@ const READY_EVERY = 1000;
 const TAP_SLOP = 14;
 
 const randomSeed = () => Math.floor(Math.random() * 0x100000000) >>> 0;
+function nick(id) {
+  const p = playerById(id);
+  return p ? `${p.emoji} ${p.name}` : '?';
+}
+/** 끝 글자에 받침이 있으면 '이', 없으면 '가' */
+function iga(word) {
+  const c = word.charCodeAt(word.length - 1) - 0xac00;
+  return c >= 0 && c < 11172 && c % 28 ? '이' : '가';
+}
 
 /** 왕의 칸. 없으면 -1 */
 function kingSquare(state, c) {
@@ -54,13 +65,15 @@ function kingSquare(state, c) {
 }
 
 /**
- * 체스. 혼자(컴퓨터와 대결), 둘이 한 폰, 각자 폰, 토너먼트(대진표만) 네 가지로 열린다.
+ * 체스. 혼자(컴퓨터와 대결), 둘이 한 폰, 각자 폰, 토너먼트 네 가지로 열린다.
+ * 토너먼트는 대진표에서 고른 경기를 이 폰에서 둘이 한 폰처럼 두고, 끝나면 이긴 쪽을 대진표에 올린다.
  * 규칙 판단은 rules.js, 컴퓨터 수는 ai.js, 그리기는 scene.js가 하고 여기서는 차례·입력·시계·화면 흐름만 맡는다.
  * @type {import('../registry.js').GameFactory}
  */
 export default async function createChess(ctx) {
   const { engine, ui, sound, juice, layer, onExit } = ctx;
-  const mode = ctx.mode;
+  const inCup = ctx.mode === 'cup';
+  const mode = inCup ? 'local2p' : ctx.mode;
   loadSounds(sound);
   const { keep, disposeAll } = createParts();
   const timers = new Set();
@@ -89,6 +102,9 @@ export default async function createChess(ctx) {
   let pending = null;
   let gotSetup = false;
   let hostColor = 'w';
+  // 토너먼트: cupUi는 대진표 화면, cupMatch는 지금 두는 경기 {m, players[흰, 검 별명 번호], side, rec}
+  let cupUi = null;
+  let cupMatch = null;
 
   function later(fn, ms) {
     const id = setTimeout(() => {
@@ -102,14 +118,19 @@ export default async function createChess(ctx) {
   // 말이 움직이는 중에도 누를 수 있다(빨리 누른 손가락을 버리지 않는다)
   const canInteract = () => phase === 'play' && !paused && !state.result && humanTurn() && !aiThinking;
 
+  /** 둘이 한 폰에서 c쪽 이름. 토너먼트 경기면 별명 */
+  function sideName(c) {
+    return cupMatch ? nick(cupMatch.players[c === 'w' ? 0 : 1]) : COLOR_NAME[c];
+  }
+
   function whoName(c) {
-    if (mode === 'local2p') return c === 'w' ? '흰색이 ' : '검은색이 ';
+    if (mode === 'local2p') return `${sideName(c)}${iga(sideName(c))} `;
     if (c === me) return '';
     return mode === 'solo' ? '컴퓨터가 ' : '친구가 ';
   }
 
   function clockNames() {
-    if (mode === 'local2p') return null;
+    if (mode === 'local2p') return cupMatch ? { w: sideName('w'), b: sideName('b') } : null;
     return { [me]: '나', [other(me)]: mode === 'solo' ? '컴퓨터' : '친구' };
   }
 
@@ -139,7 +160,7 @@ export default async function createChess(ctx) {
   function turnText() {
     if (phase !== 'play' || state.result) return '';
     let t;
-    if (mode === 'local2p') t = `${COLOR_NAME[state.turn]} 차례`;
+    if (mode === 'local2p') t = `${sideName(state.turn)} 차례`;
     else if (state.turn === me) t = '내 차례';
     else t = mode === 'solo' ? '컴퓨터 생각 중…' : '친구 차례';
     if (state.rules === 'standard' && inCheck(state, state.turn)) t += ' · 체크!';
@@ -423,7 +444,7 @@ export default async function createChess(ctx) {
     ui.hide();
     hud.show(true);
     refreshAll();
-    if (mode === 'local2p') ui.toast('흰색 먼저!', 1300);
+    if (mode === 'local2p') ui.toast(cupMatch ? `${sideName('w')} 흰색 먼저!` : '흰색 먼저!', 1300);
     else ui.toast(me === 'w' ? '나는 흰색, 먼저 둬요!' : '나는 검은색이에요', 1500);
     scheduleAi();
   }
@@ -433,15 +454,20 @@ export default async function createChess(ctx) {
     if (!winner) {
       const a = materialScore(state, 'w');
       const b = materialScore(state, 'b');
-      const note = mode === 'solo' ? '' : `토너먼트라면 남은 말 점수로: 흰색 ${a} · 검은색 ${b}${a === b ? ' (같으면 한 판 더)' : ''}`;
+      let note = mode === 'solo' ? '' : `토너먼트라면 남은 말 점수로: 흰색 ${a} · 검은색 ${b}${a === b ? ' (같으면 한 판 더)' : ''}`;
+      if (cupMatch) {
+        note = cupMatch.side === null
+          ? `남은 말 점수도 같아요 (${a} : ${b}). 한 판 더 해요`
+          : `남은 말 점수 ${a} : ${b} → ${nick(cupMatch.players[cupMatch.side])} 올라가요`;
+      }
       return { title: '비겼어요', sub: DRAW_WHY[reason] ?? '', note, good: false };
     }
     let sub = WIN_HOW[reason] ?? '';
     if (reason === 'resign') {
       const loser = winner === 'w' ? 'b' : 'w';
-      sub = mode === 'local2p' ? `${COLOR_NAME[loser]}이 기권했어요` : winner === me ? '친구가 기권했어요' : '내가 기권했어요';
+      sub = mode === 'local2p' ? `${sideName(loser)}${iga(sideName(loser))} 기권했어요` : winner === me ? '친구가 기권했어요' : '내가 기권했어요';
     }
-    if (mode === 'local2p') return { title: `${COLOR_NAME[winner]} 승리!`, sub, note: '', good: true };
+    if (mode === 'local2p') return { title: `${sideName(winner)} 승리!`, sub, note: '', good: true };
     if (winner === me) return { title: '내가 이겼어요!', sub, note: '', good: true };
     return { title: mode === 'solo' ? '컴퓨터가 이겼어요' : '친구가 이겼어요', sub, note: '', good: false };
   }
@@ -450,10 +476,16 @@ export default async function createChess(ctx) {
     phase = 'over';
     if (!reported) {
       reported = true;
-      // 랭킹: 첫 자리(stats.players[0])는 둘이 한 폰이면 흰색, 혼자·각자 폰이면 나
+      // 랭킹: 첫 자리(stats.players[0])는 둘이 한 폰이면 흰색, 혼자·각자 폰이면 나.
+      // 토너먼트는 판마다 두 별명을 자리에 앉힌다. 점수로 올라간 판도 랭킹에는 무승부다
       const side0 = mode === 'local2p' ? 'w' : me;
       const { winner } = state.result;
-      ctx.stats?.match(winner ? (winner === side0 ? 0 : 1) : null);
+      const stats = cupMatch ? ctx.stats?.withPlayers(cupPlayers(cupMatch.players, loadPlayers().list)) : ctx.stats;
+      stats?.match(winner ? (winner === side0 ? 0 : 1) : null);
+      if (cupMatch) {
+        const side = cupSideOf(state.result, { w: materialScore(state, 'w'), b: materialScore(state, 'b') });
+        cupMatch = { ...cupMatch, side, rec: side === null ? null : cupUi.record(cupMatch.m, side) };
+      }
     }
     pick = null;
     clearSel();
@@ -467,12 +499,61 @@ export default async function createChess(ctx) {
       if (r.good) juice.shake?.(0.15, 250);
       const guest = mode === 'online' && !link.host;
       if (guest) r.note = [r.note, '친구가 다시 하기를 누르면 같이 시작해요'].filter(Boolean).join('\n');
+      if (cupMatch) {
+        showCupResult(r);
+        return;
+      }
       hud.result(r, {
         onAgain: guest ? null : again,
         onMenu: guest ? null : openMenu,
         onExit,
       });
     }, view.busy() ? 1200 : 700);
+  }
+
+  /** 토너먼트 경기 결과 화면. 비기고 점수도 같으면 한 판 더 */
+  function showCupResult(r) {
+    const { side, rec } = cupMatch;
+    const won = rec?.champion !== null && rec?.champion !== undefined;
+    let note = r.note;
+    if (side !== null) {
+      const where = rec ? (won ? '🏆 우승!' : '대진표에 올렸어요') : '대진표에 올리지 못했어요';
+      note = [state.result.winner ? '' : note, where].filter(Boolean).join(' · ');
+      if (rec && !rec.saved) note += ' (저장 안 됨)';
+    }
+    hud.result(
+      { ...r, note },
+      {
+        onAgain: side === null ? again : null,
+        onMenu: backToCup,
+        onExit,
+        labels: { again: '한 판 더', menu: won ? '우승 보기' : '대진표로' },
+      },
+    );
+  }
+
+  function startCupMatch(m, players, { rules, clock: minutes }) {
+    cupMatch = { m, players, side: null, rec: null };
+    startGame({ ...loadOpts(), rules, clock: minutes });
+  }
+
+  /** 체스판을 비우고 대진표로 돌아간다. 끝나지 않은 경기는 결과 없이 둔다 */
+  function backToCup() {
+    token += 1;
+    phase = 'cup';
+    cupMatch = null;
+    paused = false;
+    pick = null;
+    clock = null;
+    clearSel();
+    hud.show(false);
+    state = createGame({ rules: opts.rules });
+    history = [state];
+    lastMove = null;
+    view.show(state);
+    view.setSide('w');
+    view.mark({});
+    cupUi.open();
   }
 
   function again() {
@@ -586,6 +667,7 @@ export default async function createChess(ctx) {
     hud.pause({
       canResign: !state.result,
       canMenu: mode !== 'online',
+      menuLabel: inCup ? '대진표로' : null,
       onResume: () => {
         paused = false;
         refreshAll();
@@ -597,7 +679,7 @@ export default async function createChess(ctx) {
         if (mode === 'online') link.sendResign();
         endBy(resign(state, loser));
       },
-      onMenu: openMenu,
+      onMenu: inCup ? backToCup : openMenu,
       onExit,
     });
   }
@@ -655,9 +737,9 @@ export default async function createChess(ctx) {
         token += 1;
       },
     });
-    if (mode === 'cup') {
+    if (inCup) {
       phase = 'cup';
-      keep(showCup(ui, { onExit, sound }));
+      cupUi = keep(showCup(ui, { onExit, sound, onPlay: startCupMatch }));
     } else {
       if (mode === 'online') setupOnline();
       openMenu();

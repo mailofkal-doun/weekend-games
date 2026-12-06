@@ -115,7 +115,9 @@ export function mountPlay(route, { appEl, uiEl, sound, goHub, games = GAMES }) {
           loading = ui.show(LOADING_HTML);
         }
       }
-      if (entry.rank && route.mode !== 'cup') ctx.stats = createStats({ gameId: entry.id, mode: route.mode, players });
+      // 토너먼트는 판마다 두 사람이 바뀌어 게임이 stats.withPlayers로 자리를 정한다
+      if (route.mode === 'cup') players = [null, null];
+      if (entry.rank) ctx.stats = createStats({ gameId: entry.id, mode: route.mode, players });
       const mod = await entry.load();
       if (!alive) return;
       const g = await mod.default(ctx);

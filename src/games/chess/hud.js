@@ -168,11 +168,12 @@ export function createChessHud(ui, { sound = null, onMenu, onUndo, onItem, onCan
         else onBack?.();
       });
     },
-    /** canResign·canMenu가 거짓이면 그 버튼을 숨긴다 */
-    pause({ canResign, canMenu, onResume, onResign, onMenu: toMenu, onExit }) {
+    /** canResign·canMenu가 거짓이면 그 버튼을 숨긴다. menuLabel: 처음 메뉴 버튼 글(토너먼트는 대진표로) */
+    pause({ canResign, canMenu, menuLabel, onResume, onResign, onMenu: toMenu, onExit }) {
       const box = ui.show(PAUSE_HTML);
       if (!canResign) box.querySelector('[data-act="resign"]').remove();
       if (!canMenu) box.querySelector('[data-act="menu"]').remove();
+      else if (menuLabel) box.querySelector('[data-act="menu"]').textContent = menuLabel;
       onAct(box, (act) => {
         click();
         if (act === 'resume') {
@@ -183,14 +184,21 @@ export function createChessHud(ui, { sound = null, onMenu, onUndo, onItem, onCan
         else if (act === 'hub') onExit?.();
       });
     },
-    /** again·menu가 null이면 그 버튼을 숨긴다(각자 폰 손님) */
-    result({ title, sub, note }, { onAgain, onMenu: toMenu, onExit }) {
+    /** again·menu가 null이면 그 버튼을 숨긴다(각자 폰 손님). labels {again, menu}로 버튼 글을 바꾼다(토너먼트) */
+    result({ title, sub, note }, { onAgain, onMenu: toMenu, onExit, labels = {} }) {
       const box = ui.show(RESULT_HTML);
       box.querySelector('.cs-result-title').textContent = title;
       box.querySelector('.cs-result-sub').textContent = sub ?? '';
       box.querySelector('.cs-result-note').textContent = note ?? '';
       if (!onAgain) box.querySelector('[data-act="again"]').remove();
-      if (!toMenu) box.querySelector('[data-act="menu"]').remove();
+      else if (labels.again) box.querySelector('[data-act="again"]').textContent = labels.again;
+      const menuBtn = box.querySelector('[data-act="menu"]');
+      if (!toMenu) menuBtn.remove();
+      else {
+        if (labels.menu) menuBtn.textContent = labels.menu;
+        // 다시 하기가 없으면 메뉴 버튼이 첫 버튼이다
+        if (!onAgain) menuBtn.classList.remove('ghost');
+      }
       onAct(box, (act) => {
         click();
         if (act === 'again') onAgain?.();

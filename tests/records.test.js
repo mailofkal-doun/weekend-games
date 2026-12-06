@@ -101,6 +101,19 @@ test('createStats 둘이 한 폰: 두 자리 모두 사람끼리로 기록, 손�
   expect(m[B.id].h).toEqual([1, 0, 1]);
 });
 
+test('createStats withPlayers: 같은 게임·모드로 자리만 바꾼다(토너먼트는 판마다 두 사람이 바뀐다)', () => {
+  const s = memStore();
+  const base = createStats({ gameId: 'chess', mode: 'cup', players: [null, null], storage: s });
+  base.match(0);
+  expect(loadRecords(s).match).toEqual({});
+  base.withPlayers([A, B]).match(null);
+  base.withPlayers([B, null]).match(0);
+  const m = loadRecords(s).match.chess;
+  expect(m[A.id]).toEqual({ h: [0, 0, 1], c: [0, 0, 0] });
+  expect(m[B.id]).toEqual({ h: [1, 0, 1], c: [0, 0, 0] });
+  expect(base.players).toEqual([null, null]);
+});
+
 test('createStats 각자 폰: 이 폰에는 내 기록만', () => {
   const s = memStore();
   createStats({ gameId: 'chess', mode: 'online', players: [A], storage: s }).match(0);

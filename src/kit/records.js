@@ -117,6 +117,8 @@ export function createStats({ gameId, mode, players, storage }) {
   const legacyKey = `wg:best:${gameId}`;
   return {
     players,
+    /** 같은 게임·모드로 자리만 바꾼 도우미. 토너먼트는 판마다 두 사람이 바뀐다 */
+    withPlayers: (next) => createStats({ gameId, mode, players: next, storage }),
     /** winner: 0 | 1 | null(비김) */
     match(winner) {
       players.forEach((p, i) => {
